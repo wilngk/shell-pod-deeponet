@@ -17,7 +17,7 @@ CACHE = "cache"
 RUNS = "runs"
 RESULTS = "results"
 RUN_NAME = "don_pod64"                           # names every output file: <RUN_NAME>_best.pt, ...
-CHECKPOINT_URL = ("https://github.com/<username>/shell-pod-deeponet/releases/download/v1.0/"
+CHECKPOINT_URL = ("https://github.com/wilngk/shell-pod-deeponet/releases/download/v1.0/"
                   "don_pod64_best.pt")
 
 PREPROCESS = True    # step 1: False once the caches exist

@@ -123,7 +123,7 @@ splits=("testing",))`.
 ```python
 from google.colab import drive
 drive.mount('/content/drive')
-!git clone https://github.com/<username>/shell-pod-deeponet.git
+!git clone https://github.com/wilngk/shell-pod-deeponet.git
 %cd shell-pod-deeponet
 !cp -r /content/drive/MyDrive/<your folder>/cache .
 ```
