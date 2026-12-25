@@ -1,0 +1,65 @@
+{
+  "run_name": "don_pod64",
+  "source": "Transcribed from the printed output of notebooks/pod_deeponet_colab.ipynb (3 decimals). Running evaluate() on runs/don_pod64_best.pt rewrites this file with full precision.",
+  "metrics": {
+    "mae": [
+      1.372,
+      1.44,
+      2.184
+    ],
+    "rmse": [
+      3.381,
+      3.934,
+      4.353
+    ],
+    "peak_mape": [
+      0.238,
+      0.173,
+      0.131
+    ],
+    "rel_l2": 0.197,
+    "pod_floor_l2": 0.116,
+    "buck_mape": 0.187,
+    "buck_mape5": 0.337,
+    "buck_rmse": 0.12
+  },
+  "paper_mlp": {
+    "mae": [
+      1.69,
+      1.811,
+      2.462
+    ],
+    "rmse": [
+      6.263,
+      8.197,
+      7.681
+    ],
+    "peak_mape": [
+      0.2985,
+      0.5092,
+      0.1643
+    ],
+    "buck_rmse": 0.119,
+    "buck_mape": 0.269,
+    "buck_mape5": 0.609
+  },
+  "n_test": 4000,
+  "n_nodes": 8192,
+  "model_cfg": {
+    "n_in": 12,
+    "n_modes": 64,
+    "branch_hidden": 4096,
+    "buck_hidden": 128,
+    "num_layers": 3
+  },
+  "n_params": 33912897,
+  "training": {
+    "epochs": 200,
+    "batch_size": 128,
+    "lr": 0.001,
+    "minutes": 8.1,
+    "best_epoch": 195,
+    "best_val": 3.53e-05,
+    "device": "Tesla T4"
+  }
+}

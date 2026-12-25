@@ -1,0 +1,39 @@
+"""The network: a POD-DeepONet (Lu et al. 2022).
+
+In a DeepONet the trunk network gives a basis over the nodes. Here the trunk is replaced by the
+fixed POD modes (pod.py), so the branch network only predicts the POD coefficients from the
+12 inputs. A second, small network predicts the buckling factor. Widths, depth, sigmoid
+activations and initialisations follow the paper's MLPs (Pollet et al. 2026).
+"""
+import torch.nn as nn
+
+
+def build_mlp(in_dim, hidden_dim, out_dim, num_layers):
+    """`num_layers` hidden layers of width `hidden_dim`, sigmoid activations."""
+    layers = [nn.Linear(in_dim, hidden_dim), nn.Sigmoid()]
+    for _ in range(num_layers - 1):
+        layers += [nn.Linear(hidden_dim, hidden_dim), nn.Sigmoid()]
+    layers.append(nn.Linear(hidden_dim, out_dim))
+    return nn.Sequential(*layers)
+
+
+class ShellPODDeepONet(nn.Module):
+    def __init__(self, n_in=12, n_modes=64, branch_hidden=4096, buck_hidden=128, num_layers=3):
+        super().__init__()
+        self.cfg = dict(n_in=n_in, n_modes=n_modes, branch_hidden=branch_hidden,
+                        buck_hidden=buck_hidden, num_layers=num_layers)
+        self.branch_net = build_mlp(n_in, branch_hidden, n_modes, num_layers)   # stress coefficients
+        self.buck_net = build_mlp(n_in, buck_hidden, 1, num_layers)             # buckling factor
+
+        for m in self.branch_net:                      # semi-orthogonal init (paper, stress MLP)
+            if isinstance(m, nn.Linear):
+                nn.init.orthogonal_(m.weight)
+                nn.init.zeros_(m.bias)
+        for m in self.buck_net:                        # Xavier init (paper, buckling MLP)
+            if isinstance(m, nn.Linear):
+                nn.init.xavier_uniform_(m.weight)
+                nn.init.zeros_(m.bias)
+
+    def forward(self, x):
+        """x (N, n_in) -> POD coefficients (N, n_modes), buckling target (N, 1)."""
+        return self.branch_net(x), self.buck_net(x)
