@@ -181,8 +181,3 @@ the run, `don_pod64` (DeepONet with a 64-mode POD basis).
 2. ConcreteShellFEA dataset, University of Bath, [doi:10.15125/BATH-01519](https://doi.org/10.15125/BATH-01519).
 3. Lu L. et al. *Comput. Methods Appl. Mech. Eng.* 393 (2022) 114778 (POD-DeepONet).
 4. Eckart C., Young G. *Psychometrika* 1 (1936) 211-218.
-
-## Acknowledgements
-
-The dataset and the baseline models are from Pollet et al. (University of Bath). Parts of the
-code were written and refactored with the help of Claude (Anthropic).
