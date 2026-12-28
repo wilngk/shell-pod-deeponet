@@ -9,6 +9,9 @@ coordinates, standardised. Buckling target: log(buckling factor / E), standardis
 
 Everything fitted is kept in one dict, `basis`, whose keys are those saved in the checkpoint:
 s_mean, s_modes, c_scale, g_mean, g_comp, x_mean, x_std, b_mu, b_sd, stress_scale.
+
+CNN-DeepONet (end of the file): the same stress POD, without the PCA of the node coordinates, since
+the CNN reads the height map; its inputs and buckling target are standardised in a dict `norm`.
 """
 import torch
 
@@ -65,3 +68,36 @@ def reconstruct(z, basis):
 def decode_buckling(bz, E, basis):
     """Normalised network output (N, 1) and E (N,) in GPa, same device -> buckling factor (N,)."""
     return torch.exp(bz.squeeze(1) * basis["b_sd"].to(bz.device) + basis["b_mu"].to(bz.device)) * E
+
+
+# ---------------- CNN-DeepONet ----------------
+def fit_stress_basis(train, n_modes, stress_scale, device, seed=0):
+    """Stress POD basis of the CNN-DeepONet, fitted on the training split with the same method as
+    fit_basis. Returns a dict usable by reconstruct()."""
+    torch.manual_seed(seed)                                    # randomised SVD
+    S = train["stress"].flatten(1).to(device)
+    s_mean, s_modes = fit_pca(S, n_modes)
+    c_scale = ((S - s_mean) @ s_modes.T).pow(2).mean().sqrt().cpu()
+    del S
+    return dict(s_mean=s_mean, s_modes=s_modes, c_scale=c_scale, stress_scale=stress_scale)
+
+
+def fit_cnn_inputs(train):
+    """Training statistics of the height map, the 4 scalars and the buckling factor."""
+    return dict(img_mean=train["hmap"].mean(), img_std=train["hmap"].std(),
+                sc_mean=train["scal"].mean(0), sc_std=train["scal"].std(0),
+                b_mean=train["buck"].mean(), b_std=train["buck"].std())
+
+
+def encode_cnn(t, norm, basis):
+    """Split dict (loaded with hmap=True) -> standardised height map img (N, 1, 99, 99), scalars sc
+    (N, 4), normalised POD coefficients coef (N, r), standardised buckling factor bz (N, 1). CPU tensors."""
+    return dict(img=((t["hmap"] - norm["img_mean"]) / norm["img_std"]).unsqueeze(1),
+                sc=(t["scal"] - norm["sc_mean"]) / norm["sc_std"],
+                coef=project(t["stress"].flatten(1), basis["s_mean"], basis["s_modes"]) / basis["c_scale"],
+                bz=((t["buck"] - norm["b_mean"]) / norm["b_std"]).unsqueeze(1))
+
+
+def decode_buckling_cnn(bz, norm):
+    """Output of the buckling CNN (N, 1) -> buckling factor (N,)."""
+    return bz.squeeze(1) * norm["b_std"].to(bz.device) + norm["b_mean"].to(bz.device)
