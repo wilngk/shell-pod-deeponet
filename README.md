@@ -250,4 +250,3 @@ and `cnn_buck` (buckling CNN).
    using deep learning. *Computers and Structures* 320 (2026) 108042.
 2. ConcreteShellFEA dataset, University of Bath, [doi:10.15125/BATH-01519](https://doi.org/10.15125/BATH-01519).
 3. Lu L. et al. *Comput. Methods Appl. Mech. Eng.* 393 (2022) 114778 (POD-DeepONet).
-4. Eckart C., Young G. *Psychometrika* 1 (1936) 211-218.
